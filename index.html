@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Piano Giulia — 6k Madrid</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f4;
+    --bg3: #eeeee9;
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --radius: 10px;
+    --radius-lg: 14px;
+    --blue50: #E6F1FB; --blue100: #B5D4F4; --blue600: #185FA5; --blue800: #0C447C;
+    --teal50: #E1F5EE; --teal100: #9FE1CB; --teal400: #1D9E75; --teal600: #0F6E56; --teal800: #085041;
+    --green50: #EAF3DE; --green800: #27500A;
+    --amber50: #FAEEDA; --amber100: #FAC775; --amber600: #854F0B; --amber800: #633806;
+    --purple50: #EEEDFE; --purple100: #CECBF6; --purple600: #534AB7; --purple800: #3C3489;
+    --coral50: #FAECE7; --coral100: #F0997B; --coral600: #993C1D; --coral800: #712B13;
+    --pink50: #FBEAF0; --pink800: #72243E;
+    --gray50: #F1EFE8; --gray800: #444441;
+    --red50: #FCEBEB; --red100: #F09595; --red600: #A32D2D; --red800: #791F1F;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a; --bg2: #252523; --bg3: #2e2e2b;
+      --text: #f0ede8; --text2: #a8a69f; --text3: #6e6d68;
+      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.2);
+      --blue50: #0c2a45; --blue100: #0C447C; --blue600: #85B7EB; --blue800: #B5D4F4;
+      --teal50: #042e20; --teal100: #085041; --teal400: #5DCAA5; --teal600: #9FE1CB; --teal800: #E1F5EE;
+      --green50: #162606; --green800: #C0DD97;
+      --amber50: #2d1f06; --amber100: #633806; --amber600: #EF9F27; --amber800: #FAC775;
+      --purple50: #1a1840; --purple100: #3C3489; --purple600: #AFA9EC; --purple800: #CECBF6;
+      --coral50: #2a100a; --coral100: #712B13; --coral600: #F0997B; --coral800: #F5C4B3;
+      --pink50: #220d14; --pink800: #F4C0D1;
+      --gray50: #26251f; --gray800: #D3D1C7;
+      --red50: #280d0d; --red100: #791F1F; --red600: #F09595; --red800: #F7C1C1;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; background: var(--bg3); color: var(--text); font-size: 15px; line-height: 1.5; }
+
+  .top-bar { background: var(--bg); border-bottom: 0.5px solid var(--border); padding: 14px 16px 10px; position: sticky; top: 0; z-index: 100; }
+  .top-title { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .top-sub { font-size: 12px; color: var(--text2); }
+
+  .z2-bar { background: var(--teal50); border-left: 3px solid var(--teal400); padding: 10px 16px; margin: 12px 12px 0; border-radius: 0 var(--radius) var(--radius) 0; }
+  .z2-label { font-size: 11px; font-weight: 600; color: var(--teal600); margin-bottom: 1px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .z2-val { font-size: 22px; font-weight: 700; color: var(--teal800); }
+  .z2-sub { font-size: 11px; color: var(--teal600); margin-top: 2px; }
+
+  .nav-scroll { display: flex; gap: 6px; padding: 10px 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; background: var(--bg3); }
+  .nav-scroll::-webkit-scrollbar { display: none; }
+  .nav-btn { flex-shrink: 0; padding: 8px 14px; border: 0.5px solid var(--border2); border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; background: var(--bg); color: var(--text2); white-space: nowrap; transition: all 0.15s; }
+  .nav-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .section { display: none; padding: 0 12px 80px; }
+  .section.active { display: block; }
+
+  .week-card { background: var(--bg); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 10px; border: 0.5px solid var(--border); }
+  .week-head { display: flex; align-items: center; gap: 10px; padding: 13px 14px; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .week-num { font-size: 11px; color: var(--text3); min-width: 50px; font-weight: 500; }
+  .week-title { font-size: 13px; font-weight: 600; color: var(--text); flex: 1; }
+  .week-pill { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 20px; flex-shrink: 0; }
+  .pill-base { background: var(--blue50); color: var(--blue800); }
+  .pill-dev  { background: var(--green50); color: var(--green800); }
+  .pill-race { background: var(--amber50); color: var(--amber800); }
+  .pill-taper{ background: var(--pink50); color: var(--pink800); }
+  .pill-rest { background: var(--gray50); color: var(--gray800); }
+  .week-chev { font-size: 18px; color: var(--text3); transition: transform 0.2s; flex-shrink: 0; }
+  .week-card.open .week-chev { transform: rotate(180deg); }
+  .week-body { display: none; border-top: 0.5px solid var(--border); padding: 12px 14px 16px; }
+  .week-card.open .week-body { display: block; }
+  .week-note { font-size: 12px; color: var(--text2); background: var(--bg2); border-radius: var(--radius); padding: 9px 11px; margin-top: 10px; line-height: 1.55; }
+
+  .session-list { display: flex; flex-direction: column; gap: 8px; }
+  .session { border-radius: var(--radius); padding: 11px 13px; border: 0.5px solid transparent; }
+  .s-run   { background: var(--blue50); border-color: var(--blue100); }
+  .s-str   { background: var(--purple50); border-color: var(--purple100); }
+  .s-cross { background: var(--teal50); border-color: var(--teal100); }
+  .s-rest  { background: var(--bg2); border-color: var(--border); }
+  .s-race  { background: var(--amber50); border-color: var(--amber100); }
+  .s-day { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+  .s-run .s-day   { color: var(--blue600); }
+  .s-str .s-day   { color: var(--purple600); }
+  .s-cross .s-day { color: var(--teal600); }
+  .s-rest .s-day  { color: var(--text3); }
+  .s-race .s-day  { color: var(--amber600); }
+  .s-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .s-run .s-title   { color: var(--blue800); }
+  .s-str .s-title   { color: var(--purple800); }
+  .s-cross .s-title { color: var(--teal800); }
+  .s-rest .s-title  { color: var(--text2); }
+  .s-race .s-title  { color: var(--amber800); }
+  .s-detail { font-size: 12px; margin-bottom: 3px; }
+  .s-run .s-detail   { color: var(--blue600); }
+  .s-str .s-detail   { color: var(--purple600); }
+  .s-cross .s-detail { color: var(--teal600); }
+  .s-rest .s-detail  { color: var(--text3); }
+  .s-race .s-detail  { color: var(--amber600); }
+  .s-note { font-size: 12px; color: var(--text2); border-top: 0.5px solid rgba(0,0,0,0.08); padding-top: 6px; margin-top: 5px; line-height: 1.55; }
+  @media (prefers-color-scheme: dark) { .s-note { border-color: rgba(255,255,255,0.08); } }
+
+  .phase-subnav { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+  .phase-subnav::-webkit-scrollbar { display: none; }
+  .phase-btn { flex-shrink: 0; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; border: 0.5px solid transparent; white-space: nowrap; }
+  .phase-btn.pb-base  { background: var(--blue50);   color: var(--blue800);   border-color: var(--blue100); }
+  .phase-btn.pb-dev   { background: var(--green50);  color: var(--green800);  border-color: #C0DD97; }
+  .phase-btn.pb-race  { background: var(--amber50);  color: var(--amber800);  border-color: var(--amber100); }
+  .phase-btn.pb-taper { background: var(--pink50);   color: var(--pink800);   border-color: #F4C0D1; }
+  .phase-btn.active { outline: 2px solid currentColor; outline-offset: 1px; }
+  .phase-header { border-radius: var(--radius-lg); padding: 12px 14px; margin-bottom: 12px; border: 0.5px solid transparent; }
+  .ph-base  { background: var(--blue50);  border-color: var(--blue100); }
+  .ph-dev   { background: var(--green50); border-color: #C0DD97; }
+  .ph-race  { background: var(--amber50); border-color: var(--amber100); }
+  .ph-taper { background: var(--pink50);  border-color: #F4C0D1; }
+  .ph-title { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+  .ph-base .ph-title  { color: var(--blue800); }
+  .ph-dev .ph-title   { color: var(--green800); }
+  .ph-race .ph-title  { color: var(--amber800); }
+  .ph-taper .ph-title { color: var(--pink800); }
+  .ph-sub { font-size: 12px; }
+  .ph-base .ph-sub  { color: var(--blue600); }
+  .ph-dev .ph-sub   { color: #3B6D11; }
+  .ph-race .ph-sub  { color: var(--amber600); }
+  .ph-taper .ph-sub { color: #993556; }
+  .phase-sec { display: none; }
+  .phase-sec.active { display: block; }
+
+  .scheda-nav { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .scheda-btn { padding: 7px 14px; border: 0.5px solid var(--border2); border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; background: var(--bg); color: var(--text2); }
+  .scheda-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .scheda-sec { display: none; }
+  .scheda-sec.active { display: block; }
+  .scheda-info { font-size: 12px; color: var(--text2); background: var(--bg2); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 12px; line-height: 1.55; }
+
+  .ex-list { display: flex; flex-direction: column; gap: 9px; }
+  .ex-item { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 13px; }
+  .ex-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+  .ex-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .ex-sets { font-size: 11px; color: var(--text3); white-space: nowrap; padding-top: 2px; }
+  .ex-desc { font-size: 12px; color: var(--text2); line-height: 1.55; }
+  .tags { margin-top: 5px; }
+  .tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px; margin: 2px 3px 0 0; }
+  .t-schiena { background: var(--purple50); color: var(--purple800); }
+  .t-core    { background: var(--teal50);   color: var(--teal800); }
+  .t-gambe   { background: var(--blue50);   color: var(--blue800); }
+  .t-mob     { background: var(--amber50);  color: var(--amber800); }
+  .t-glute   { background: var(--pink50);   color: var(--pink800); }
+
+  .zone-list { display: flex; flex-direction: column; gap: 9px; }
+  .zone-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 13px 14px; }
+  .zone-card.z2-highlight { border-left: 3px solid var(--teal400); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; background: var(--teal50); }
+  .zone-name { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+  .zone-bpm { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .zone-desc { font-size: 12px; line-height: 1.5; }
+
+  .tip-list { display: flex; flex-direction: column; gap: 9px; }
+  .tip-item { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 13px 14px; }
+  .tip-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+  .tip-body { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  .section-gap { height: 12px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-title">Piano Giulia — 6k Madrid</div>
+  <div class="top-sub">22 giugno → 18 ottobre 2026 · 16 settimane · Obiettivo 36:00</div>
+</div>
+
+<div class="z2-bar">
+  <div class="z2-label">La tua Zona 2 (Karvonen)</div>
+  <div class="z2-val">137–157 bpm</div>
+  <div class="z2-sub">Respiro affannoso ma parli a frasi brevi · 80% di tutte le uscite</div>
+</div>
+
+<div class="nav-scroll">
+  <button class="nav-btn active" onclick="showSec('piano',this)">Piano</button>
+  <button class="nav-btn" onclick="showSec('schede',this)">Schede</button>
+  <button class="nav-btn" onclick="showSec('zone',this)">Zone FC</button>
+  <button class="nav-btn" onclick="showSec('tips',this)">Note pratiche</button>
+</div>
+
+<div id="piano" class="section active">
+  <div class="section-gap"></div>
+  <div class="phase-subnav">
+    <button class="phase-btn pb-base active" onclick="showPhase('p1',this)">Fase 1 · Base</button>
+    <button class="phase-btn pb-dev"         onclick="showPhase('p2',this)">Fase 2 · Sviluppo</button>
+    <button class="phase-btn pb-race"        onclick="showPhase('p3',this)">Fase 3 · Ritmo gara</button>
+    <button class="phase-btn pb-taper"       onclick="showPhase('p4',this)">Fase 4 · Taper</button>
+  </div>
+
+  <div id="p1" class="phase-sec active">
+    <div class="phase-header ph-base">
+      <div class="ph-title">Fase 1 — Base aerobica</div>
+      <div class="ph-sub">Settimane 1–5 · 22 giu → 26 lug · Tutto in Z2 · Prima 6k alla sett. 5</div>
+    </div>
+    <div id="weekList-p1"></div>
+  </div>
+
+  <div id="p2" class="phase-sec">
+    <div class="phase-header ph-dev">
+      <div class="ph-title">Fase 2 — Sviluppo volume & ritmo</div>
+      <div class="ph-sub">Settimane 6–10 · 27 lug → 30 ago · Ripetute 400–600m · Tempo run</div>
+    </div>
+    <div id="weekList-p2"></div>
+  </div>
+
+  <div id="p3" class="phase-sec">
+    <div class="phase-header ph-race">
+      <div class="ph-title">Fase 3 — Ritmo gara</div>
+      <div class="ph-sub">Settimane 11–14 · 31 ago → 27 set · Ripetute a 6:00/km · Test 5k sett. 13</div>
+    </div>
+    <div id="weekList-p3"></div>
+  </div>
+
+  <div id="p4" class="phase-sec">
+    <div class="phase-header ph-taper">
+      <div class="ph-title">Fase 4 — Taper & Gara</div>
+      <div class="ph-sub">Settimane 15–16 · 28 set → 18 ott · Volume -40% · Gara domenica 18 ottobre</div>
+    </div>
+    <div id="weekList-p4"></div>
+  </div>
+</div>
+
+<div id="schede" class="section">
+  <div class="section-gap"></div>
+  <div class="scheda-nav">
+    <button class="scheda-btn active" onclick="showScheda('A',this)">A — Schiena</button>
+    <button class="scheda-btn" onclick="showScheda('B',this)">B — Core & gambe</button>
+    <button class="scheda-btn" onclick="showScheda('C',this)">C — Mobilità</button>
+  </div>
+
+  <div id="sA" class="scheda-sec active">
+    <div class="scheda-info">Durata ~40 min · Lunedì · Riscaldamento: 5 min corda leggera · Defaticamento: stretching cervicale e toracico</div>
+    <div class="ex-list">
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Superman</span><span class="ex-sets">3 × 12 rep, 3 sec</span></div><div class="ex-desc">Pronata sul tappetino, solleva braccia e gambe alternate poi insieme. Attiva erettori e glutei.</div><div class="tags"><span class="tag t-schiena">schiena</span><span class="tag t-glute">glutei</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Bird-dog</span><span class="ex-sets">3 × 10/lato, 3 sec</span></div><div class="ex-desc">Quadrupedia, braccio opposto a gamba estesa. Lentissimo, controllo totale. Fondamentale per scoliosi.</div><div class="tags"><span class="tag t-schiena">schiena</span><span class="tag t-core">core</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Plank frontale</span><span class="ex-sets">3 × 30–45 sec</span></div><div class="ex-desc">Gomiti sotto le spalle, corpo rigido. Inizia 30 sec, sale a 45 dalla settimana 5.</div><div class="tags"><span class="tag t-core">core</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Plank laterale + abduzione (elastico)</span><span class="ex-sets">3 × 20 sec + 8/lato</span></div><div class="ex-desc">Plank lateral, poi elastico sulle cosce: 8 aperture. Quadrato dei lombi, obliqui, abduttori anca.</div><div class="tags"><span class="tag t-core">core</span><span class="tag t-schiena">schiena</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Ponte glutei con pausa</span><span class="ex-sets">3 × 15, 2 sec in cima</span></div><div class="ex-desc">Piedi vicini ai glutei, spingi e tieni 2 sec. Rinforza la catena posteriore, scarica la lombare.</div><div class="tags"><span class="tag t-glute">glutei</span><span class="tag t-schiena">schiena</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Face pull con elastico</span><span class="ex-sets">3 × 15</span></div><div class="ex-desc">Elastico a altezza viso (porta/corrimano), tira aprendo i gomiti. Romboidi e trapezio medio → contrasta la cifosi.</div><div class="tags"><span class="tag t-schiena">schiena</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Cat-cow + rotazione toracica</span><span class="ex-sets">2 × 10 cicli</span></div><div class="ex-desc">Quadrupedia: cifosi-lordosi lenti, poi rotazione del busto con mano dietro la testa. Allevia il cervicale.</div><div class="tags"><span class="tag t-mob">mobilità</span><span class="tag t-schiena">schiena</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Alzata punte monopodalica</span><span class="ex-sets">3 × 15/piede</span></div><div class="ex-desc">Su un piede, alza il tallone lentamente. Rinforza soleo e tibiale, protegge arco plantare e caviglia dx.</div><div class="tags"><span class="tag t-gambe">gambe</span></div></div>
+    </div>
+  </div>
+
+  <div id="sB" class="scheda-sec">
+    <div class="scheda-info">Durata ~40 min · Lunedì · Riscaldamento: 3 min corda + 2 min jumping jack · Defaticamento: stretching gambe</div>
+    <div class="ex-list">
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Squat con pausa</span><span class="ex-sets">4 × 12, 2 sec in fondo</span></div><div class="ex-desc">Piedi larghezza spalle, scendi controllato, pausa 2 sec, risali. La pausa elimina il rimbalzo e forza il lavoro muscolare attivo.</div><div class="tags"><span class="tag t-gambe">gambe</span><span class="tag t-glute">glutei</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Affondi alternati + elastico</span><span class="ex-sets">3 × 10/gamba</span></div><div class="ex-desc">Elastico sopra le ginocchia. Tieni il ginocchio in linea col piede — non farlo collassare verso dentro. Attiva il gluteo medio.</div><div class="tags"><span class="tag t-gambe">gambe</span><span class="tag t-glute">glutei</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Step-up su gradino</span><span class="ex-sets">3 × 12/gamba</span></div><div class="ex-desc">Sali veloce, scendi lento (3 sec eccentrica). La discesa costruisce il tendine forte. Usa le scale di casa.</div><div class="tags"><span class="tag t-gambe">gambe</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Dead bug</span><span class="ex-sets">3 × 8/lato</span></div><div class="ex-desc">Schiena incollata al tappetino. Abbassa braccio opposto a gamba lentamente. Eccellente per scoliosi.</div><div class="tags"><span class="tag t-core">core</span><span class="tag t-schiena">schiena</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Hollow body hold</span><span class="ex-sets">3 × 20–30 sec</span></div><div class="ex-desc">Schiena a terra, braccia e gambe tese basse senza toccare. Tensione totale del core anteriore.</div><div class="tags"><span class="tag t-core">core</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Ponte glutei monopodalico</span><span class="ex-sets">3 × 10/lato</span></div><div class="ex-desc">Come il ponte ma un piede sollevato. Più carico sull'anca — zona critica per te.</div><div class="tags"><span class="tag t-glute">glutei</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Corda HIIT finale</span><span class="ex-sets">5 min: 30 on / 15 off</span></div><div class="ex-desc">Solo dalla settimana 6 in poi. Cardio supplementare e coordinazione piede-caviglia.</div><div class="tags"><span class="tag t-gambe">gambe</span></div></div>
+    </div>
+  </div>
+
+  <div id="sC" class="scheda-sec">
+    <div class="scheda-info">Durata ~35 min · Lunedì · Nessun riscaldamento — è già mobilità e recovery. Ideale anche dopo una corsa.</div>
+    <div class="ex-list">
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Hip flexor stretch</span><span class="ex-sets">3 × 45 sec/lato</span></div><div class="ex-desc">Affondo basso, ginocchio posteriore a terra, spingi il bacino avanti. Apre il flessore dell'anca dx.</div><div class="tags"><span class="tag t-mob">mobilità</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Piccione (pigeon pose)</span><span class="ex-sets">2 × 60 sec/lato</span></div><div class="ex-desc">Coscia anteriore parallela, bacino verso il basso. Apre piriforme e capsula anca. Mai forzare.</div><div class="tags"><span class="tag t-mob">mobilità</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">World's greatest stretch</span><span class="ex-sets">2 × 5/lato</span></div><div class="ex-desc">Affondo + mano a terra + rotazione toracica aprendo il braccio verso il soffitto. Anca, colonna, spalla in un esercizio.</div><div class="tags"><span class="tag t-mob">mobilità</span><span class="tag t-schiena">schiena</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Thread the needle</span><span class="ex-sets">3 × 30 sec/lato</span></div><div class="ex-desc">Quadrupedia, passa il braccio sotto ruotando la colonna. Decomprime il toracico, allevia cervicale e spalla dx.</div><div class="tags"><span class="tag t-schiena">schiena</span><span class="tag t-mob">mobilità</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Stretching polpaccio + arco plantare</span><span class="ex-sets">3 × 45 sec/piede</span></div><div class="ex-desc">Piede al muro: ginocchio dritto (gastrocnemio) poi piegato (soleo). Poi fletti le dita verso di te. Previene fastidio plantare dx.</div><div class="tags"><span class="tag t-mob">mobilità</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Rotazioni cervicali + stretch laterale</span><span class="ex-sets">2 × 8 + 30 sec/lato</span></div><div class="ex-desc">Rotazioni lente senza forzare, poi inclina la testa lateralmente con mano gentile. Allevia scosse a braccio e spalla dx.</div><div class="tags"><span class="tag t-mob">mobilità</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Child's pose + shift laterale</span><span class="ex-sets">2 × 60 sec + 5/lato</span></div><div class="ex-desc">Posizione del bambino, poi scivola il busto destra e sinistra. Decomprime tutta la colonna, allevia sciatica e lombare.</div><div class="tags"><span class="tag t-mob">mobilità</span><span class="tag t-schiena">schiena</span></div></div>
+      <div class="ex-item"><div class="ex-head"><span class="ex-name">Clamshell con elastico</span><span class="ex-sets">3 × 15/lato</span></div><div class="ex-desc">Su un fianco, elastico sopra le ginocchia, apri come una vongola. Gluteo medio → protegge anca e ginocchio dx durante la corsa.</div><div class="tags"><span class="tag t-glute">glutei</span><span class="tag t-mob">mobilità</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="zone" class="section">
+  <div class="section-gap"></div>
+  <div class="zone-list">
+    <div class="zone-card" style="border-left:3px solid var(--blue100);border-radius:0 var(--radius-lg) var(--radius-lg) 0;background:var(--blue50)">
+      <div class="zone-name" style="color:var(--blue600)">Zona 1 — Recupero</div>
+      <div class="zone-bpm" style="color:var(--blue800)">117–136 bpm</div>
+      <div class="zone-desc" style="color:var(--blue600)">Camminata veloce o jogging lentissimo. Usala per il defaticamento e dopo le sessioni dure.</div>
+    </div>
+    <div class="zone-card z2-highlight">
+      <div class="zone-name" style="color:var(--teal600)">Zona 2 — Base aerobica · LA TUA ZONA</div>
+      <div class="zone-bpm" style="color:var(--teal800)">137–157 bpm</div>
+      <div class="zone-desc" style="color:var(--teal600)">80% di tutte le uscite. Parli a frasi brevi. Respiro affannoso ma controllato. Se la FC supera 157 rallenta subito o cammina.</div>
+    </div>
+    <div class="zone-card" style="border-left:3px solid var(--amber100);border-radius:0 var(--radius-lg) var(--radius-lg) 0;background:var(--amber50)">
+      <div class="zone-name" style="color:var(--amber600)">Zona 3 — Ritmo gara</div>
+      <div class="zone-bpm" style="color:var(--amber800)">158–168 bpm</div>
+      <div class="zone-desc" style="color:var(--amber600)">Il tuo obiettivo 6:00/km cadrà qui. Max 1 sessione a settimana dalla fase 3 (settimane 11–14).</div>
+    </div>
+    <div class="zone-card" style="border-left:3px solid var(--coral100);border-radius:0 var(--radius-lg) var(--radius-lg) 0;background:var(--coral50)">
+      <div class="zone-name" style="color:var(--coral600)">Zona 4 — Soglia</div>
+      <div class="zone-bpm" style="color:var(--coral800)">169–181 bpm</div>
+      <div class="zone-desc" style="color:var(--coral600)">Ripetute brevi (400–600m). Faticoso, respiro molto corto. Max 1 volta ogni 2 settimane.</div>
+    </div>
+    <div class="zone-card" style="border-left:3px solid var(--red100);border-radius:0 var(--radius-lg) var(--radius-lg) 0;background:var(--red50)">
+      <div class="zone-name" style="color:var(--red600)">Zona 5 — Massimale</div>
+      <div class="zone-bpm" style="color:var(--red800)">182–196 bpm</div>
+      <div class="zone-desc" style="color:var(--red600)">Hai toccato 196 il 18/06. Non programmata nel piano — evitala sistematicamente durante gli allenamenti.</div>
+    </div>
+  </div>
+</div>
+
+<div id="tips" class="section">
+  <div class="section-gap"></div>
+  <div class="tip-list">
+    <div class="tip-item"><div class="tip-title">Pre-allenamento mattutino</div><div class="tip-body">Fetta di pane tostato + burro d'arachidi + acqua. Evita la frutta secca da sola prima di correre — troppo grasso, può causare disturbi gastrointestinali durante la corsa.</div></div>
+    <div class="tip-item"><div class="tip-title">Recupero post-corsa (entro 30–45 min)</div><div class="tip-body">Carboidrati + proteine insieme. Il tuo pranzo dal ristorante è ottimo se arriva in tempo. Se pranzi tardi: yogurt greco + banana come spuntino ponte.</div></div>
+    <div class="tip-item"><div class="tip-title">Cena — migliorala così</div><div class="tip-body">Aggiungi proteine di qualità: uova, tonno, salmone, legumi (lenticchie, ceci), pollo o tofu. La sera il corpo ripara i muscoli — le proteine qui sono fondamentali.</div></div>
+    <div class="tip-item"><div class="tip-title">Idratazione (estate)</div><div class="tip-body">500 ml appena sveglia prima di allenarti. Durante le uscite oltre 40 min porta sempre una borraccia. Obiettivo: 2–2,2 litri al giorno. Urine gialle scure nel pomeriggio = sei disidratata.</div></div>
+    <div class="tip-item"><div class="tip-title">Ginocchio e arco plantare dx</div><div class="tip-body">Sono i tuoi segnali di allarme. Se senti fastidio durante la corsa: rallenta subito a Z1 o cammina. Se persiste nella sessione successiva: sostituisci con Scheda C. Mai correre 2 sessioni consecutive con dolore.</div></div>
+    <div class="tip-item"><div class="tip-title">Stress e recupero</div><div class="tip-body">Nei periodi di stress acuto: riduci l'intensità del 10–15%, non il volume. Dormire 7h30+ vale più di non saltare un allenamento. Il tuo sonno è ottimo — proteggilo a tutti i costi.</div></div>
+    <div class="tip-item"><div class="tip-title">Trekking nei weekend</div><div class="tip-body">3–5 ore di trekking con dislivello conta come long run. Nelle settimane con trekking domenicale: la corsa del martedì diventa Z1 o salta del tutto. Non è un problema.</div></div>
+    <div class="tip-item"><div class="tip-title">Nuoto e pattini (sabato)</div><div class="tip-body">Al nuoto: dorso e tavoletta ottimi per la schiena e il recupero attivo. Pattini: intensità simile a una corsa Z2–Z3. Nelle settimane di scarico (4, 8, 12, 15): max 30 min di nuoto tranquillo.</div></div>
+    <div class="tip-item"><div class="tip-title">Strategia di gara (18 ottobre)</div><div class="tip-body">Parti conservativa nei primi 2 km (6:10–6:15/km). Mantieni il ritmo nei km 3–4. Dai tutto negli ultimi 2 km. Fidati delle settimane di lavoro — il motore c'è.</div></div>
+  </div>
+</div>
+
+<script>
+const W=[
+{n:1,dates:"22–28 giu",phase:"Base aerobica",pill:"pill-base",note:"Prima settimana. Tutto in Z2 (137–157 bpm). Niente fretta, costruiamo le fondamenta.",sessions:[
+{day:"Lun",type:"s-str",title:"Scheda A — Schiena & postura",detail:"~40 min · a casa",note:"Inizia con 5 min di corda leggera. Focus su bird-dog e superman: movimenti lentissimi e controllati."},
+{day:"Mar",type:"s-run",title:"Corsa Z2",detail:"25–28 min · ~3.5 km · FC 137–157",note:"Esci tranquilla. Se la FC supera 157, cammina finché non scende sotto 145, poi riprendi. Non guardare il passo al km."},
+{day:"Mer",type:"s-run",title:"Corsa Z2",detail:"28 min · ~3.8 km · FC 137–157",note:"Stessa logica di martedì. Il parco vicino casa va benissimo. Idratati bene prima di uscire."},
+{day:"Gio",type:"s-rest",title:"Riposo attivo",detail:"Cammino con il cane ~45 min",note:"Recupero. Se hai dolori muscolari, 5 min di stretching libero aiuta."},
+{day:"Ven",type:"s-run",title:"Corsa Z2",detail:"30 min · ~4 km · FC 137–157",note:"Terza uscita della settimana. Stessa intensità. Nessuna accelerazione, nessun affondo."},
+{day:"Sab",type:"s-cross",title:"Nuoto o pattini",detail:"~45 min",note:"Al nuoto: privilegia dorso e tavoletta. Ai pattini: ritmo tranquillo, goditi il movimento."},
+{day:"Dom",type:"s-rest",title:"Riposo",detail:"",note:""}
+]},
+{n:2,dates:"29 giu–5 lug",phase:"Base aerobica",pill:"pill-base",note:"Volume in lieve aumento. Il 5 luglio è il tuo compleanno — festeggia senza sensi di colpa se salti qualcosa.",sessions:[
+{day:"Lun",type:"s-str",title:"Scheda B — Core & gambe",detail:"~40 min · a casa",note:"Squat con pausa: 2 sec in fondo, niente rimbalzo. Affondi con elastico: ginocchio sempre in linea col piede."},
+{day:"Mar",type:"s-run",title:"Corsa Z2",detail:"30 min · ~4 km · FC 137–157",note:"Mantieni il respiro controllato. Se fatichi a fare frasi complete al telefono, sei già sopra Z2."},
+{day:"Mer",type:"s-run",title:"Corsa Z2 + strides",detail:"30 min + 4×20 sec leggeri",note:"Ultimi 10 min: 4 accelerazioni di 20 sec a passo comodo (non sprint). Recupero 40 sec di cammino tra ciascuna."},
+{day:"Gio",type:"s-rest",title:"Riposo attivo",detail:"Cammino o stretching libero",note:""},
+{day:"Ven",type:"s-run",title:"Corsa Z2",detail:"32 min · ~4.2 km · FC 137–157",note:"Chiudi la settimana tranquilla. Nota se il passo Z2 comincia a sembrare più naturale rispetto alla settimana scorsa."},
+{day:"Sab",type:"s-cross",title:"Nuoto o pattini",detail:"~45 min",note:""},
+{day:"Dom",type:"s-rest",title:"Riposo",detail:"",note:""}
+]},
+{n:3,dates:"6–12 lug",phase:"Base aerobica",pill:"pill-base",note:"Terza settimana di base. Potresti notare che la Z2 comincia a sembrare meno faticosa — è l'adattamento aerobico.",sessions:[
+{day:"Lun",type:"s-str",title:"Scheda C — Mobilità & prevenzione",detail:"~35 min · a casa",note:"Focus su anca dx e arco plantare. Hip flexor stretch e polpaccio: tieni 45 sec pieni per lato senza accorciare."},
+{day:"Mar",type:"s-run",title:"Corsa Z2",detail:"32 min · ~4.2 km · FC 137–157",note:"Se fa già molto caldo esci prima delle 8. Porta acqua o pianifica una fontana nel percorso."},
+{day:"Mer",type:"s-run",title:"Corsa Z2",detail:"34 min · ~4.5 km · FC 137–157",note:"Prova a tenere un passo il più costante possibile. Usa la FC come guida, non il passo al km."},
+{day:"Gio",type:"s-rest",title:"Riposo attivo",detail:"Cammino con il cane",note:""},
+{day:"Ven",type:"s-run",title:"Corsa Z2 + strides",detail:"35 min · 4.5 km + 5×20 sec",note:"Cinque strides. Senti come le gambe rispondono alle piccole accelerazioni — è un ottimo indicatore di forma neuromuscolare."},
+{day:"Sab",type:"s-cross",title:"Nuoto o pattini",detail:"~45 min",note:""},
+{day:"Dom",type:"s-rest",title:"Riposo",detail:"",note:""}
+]},
+{n:4,dates:"13–19 lug",phase:"Scarico",pill:"pill-rest",note:"Prima settimana di scarico. Volume -30%. Il corpo integra gli adattamenti. Non forzare — il riposo costruisce la forma.",sessions:[
+{day:"Lun",type:"s-str",title:"Scheda C — Mobilità (corta)",detail:"~30 min",note:"Solo esercizi di mobilità passiva, senza clamshell o esercizi attivi. Pura decompressione."},
+{day:"Mar",type:"s-run",title:"Corsa Z1",detail:"20 min · ~2.5 km · FC < 145",note:"Molto leggera. Cammina ogni volta che la FC sale oltre 145. Obiettivo: muovere le gambe, non allenarti."},
+{day:"Mer",type:"s-run",title:"Corsa Z2 breve",detail:"25 min · ~3 km",note:"Breve e tranquilla. Finisci con 3 min di camminata."},
+{day:"Gio",type:"s-rest",title:"Riposo attivo",detail:"Cammino tranquillo",note:""},
+{day:"Ven",type:"s-run",title:"Corsa Z2 breve",detail:"22 min · ~2.8 km",note:"Ultima uscita della settimana di scarico. La prossima settimana si riparte con più energia."},
+{day:"Sab",type:"s-cross",title:"Nuoto leggero",detail:"30 min · solo dorso/tavoletta",note:"Niente pattini questa settimana. Solo recupero attivo in acqua."},
+{day:"Dom",type:"s-rest",title:"Riposo",detail:"",note:""}
+]},
+{n:5,dates:"20–26 lug",phase:"Base aerobica",pill:"pill-base",note:"Settimana chiave: prima volta che provi 6 km consecutivi. Vai in Z2, senza guardare il passo. Conta solo arrivare.",sessions:[
+{day:"Lun",type:"s-str",title:"Scheda A — Schiena & postura",detail:"~40 min",note:"Aumenta il plank a 45 sec se 30 sec ti sembra ormai facile."},
+{day:"Mar",type:"s-run",title:"Corsa Z2",detail:"32 min · ~4.2 km · FC 137–157",note:"Pensa alla postura durante la corsa: schiena dritta, sguardo orizzonte, spalle basse e rilassate."},
+{day:"Mer",type:"s-run",title:"Corsa Z2 + strides",detail:"35 min · 4.5 km + 5×20 sec",note:"5 strides alla fine: accelerazioni di 20 sec, recupero 40 sec. Gambe veloci senza sforzare il cuore."},
+{day:"Gio",type:"s-rest",title:"Riposo attivo",detail:"Cammino con il cane",note:""},
+{day:"Ven",type:"s-run",title:"Prima 6k in Z2",detail:"~50 min · 6 km · FC 137–157",note:"Se la FC sale oltre 157, rallenta o cammina 1 min poi riprendi. L'obiettivo è coprire 6 km, non il tempo. Portati dell'acqua."},
+{day:"Sab",type:"s-cross",title:"Nuoto o pattini",detail:"~45 min",note:""},
+{day:"Dom",type:"s-rest",title:"Riposo",detail:"",note:""}
+]},
+{n:6,dates:"27 lug–2 ago",phase:"Sviluppo",pill:"pill-dev",note:"Fase 2: iniziano le ripetute. Il venerdì cambia natura — diventa la sessione di qualità della settimana.",sessions:[
+{day:"Lun",type:"s-str",title:"Scheda B — Core & gambe",detail:"~40 min",note:"Aggiungi 5 min di corda HIIT alla fine (30 sec on / 15 sec off). Solo da questa settimana in poi."},
+{day:"Mar",type:"s-run",title:"Corsa Z2",detail:"35 min · ~4.5 km · FC 137–157",note:"Il martedì è sempre la sessione facile. Conserva le energie."},
+{day:"Mer",type:"s-run",title:"Corsa Z2",detail:"37 min · ~5 km · FC 137–157",note:"Mercoledì ancora Z2. Non anticipare il lavoro di qualità del venerdì."},
+{day:"Gio",type:"s-rest",title:"Riposo attivo",detail:"",note:""},
+{day:"Ven",type:"s-run",title:"Ripetute 400m",detail:"Risc. 10 min + 4×400m Z3–Z4 + defc. 10 min",note:"400m ≈ ~2:30 min a passo spinto. Recupero: 90 sec di cammino tra le ripetute. FC in Z4 (169–181) durante le ripetute. Non avere fretta di ripartire."},
+{day:"Sab",type:"s-cross",title:"Nuoto o pattini",detail:"~45 min",note:""},
+{day:"Dom",type:"s-rest",title:"Riposo",detail:"",note:""}
+]},
+{n:7,dates:"3–9 ago",phase:"Sviluppo",pill:"pill-dev",note:"Agosto: caldo intenso. Esci la mattina presto, idealmente prima delle 7:30. Idratazione doppia.",sessions:[
+{day:"Lun",type:"s-str",title:"Scheda C — Mobilità",detail:"~35 min",note:"Questa settimana scheda C per proteggere le articolazioni sotto stress da caldo."},
+{day:"Mar",type:"s-run",title:"Corsa Z2",detail:"37 min · ~5 km · FC 137–157",note:"Con il caldo la FC si alza più facilmente del solito. Se superi 157 a ritmo normale, rallenta senza sentirti in colpa."},
+{day:"Mer",type:"s-run",title:"Corsa Z2",detail:"38 min · ~5 km · FC 137–157",note:"Porta sempre acqua. Segna i punti con fontane nel tuo parco."},
+{day:"Gio",type:"s-rest",title:"Riposo attivo",detail:"",note:""},
+{day:"Ven",type:"s-run",title:"Ritmo progressivo",detail:"Risc. 10 min + 15 min Z3 + defc. 10 min",note:"15 min continui a ritmo Z3 (158–168 bpm). Più intenso di Z2 ma non sprint. Respiro corto ma controllato."},
+{day:"Sab",type:"s-cross",title:"Nuoto o pattini",detail:"~45 min",note:""},
+{day:"Dom",type:"s-rest",title:"Riposo",detail:"",note:""}
+]},
+{n:8,dates:"10–16 ago",phase:"Scarico",pill:"pill-rest",note:"Secondo scarico + Ferragosto. Volume -30%. Se sei in vacanza o trekking, adatta liberamente.",sessions:[
+{day:"Lun",type:"s-str",title:"Scheda A (light)",detail:"~30 min",note:"Solo le prime 4–5 esercizi della scheda A. Niente corda, niente HIIT."},
+{day:"Mar",type:"s-run",title:"Corsa Z1",detail:"20 min · FC < 145",note:"Leggerissima. Anche una camminata veloce va bene. L'obiettivo è muoversi, non allenarti."},
+{day:"Mer",type:"s-run",title:"Corsa Z2 breve",detail:"25 min · ~3 km",note:""},
+{day:"Gio",type:"s-rest",title:"Riposo attivo",detail:"",note:""},
+{day:"Ven",type:"s-run",title:"Corsa Z2 breve",detail:"22 min · ~2.8 km",note:""},
+{day:"Sab",type:"s-cross",title:"Nuoto leggero",detail:"30 min",note:"Niente pattini questa settimana."},
+{day:"Dom",type:"s-rest",title:"Riposo / Trekking",detail:"Se trekking: sostituisce tutto",note:"Trekking con dislivello conta come long run e giornata attiva. In quel caso salta tutte le uscite precedenti della settimana."}
+]},
+{n:9,dates:"17–23 ago",phase:"Sviluppo",pill:"pill-dev",note:"Ripresa dopo Ferragosto. Le ripetute passano a 600m — più lunghe, meno veloci delle 400m.",sessions:[
+{day:"Lun",type:"s-str",title:"Scheda B — Core & gambe",detail:"~40 min",note:"Step-up: concentrati sulla discesa eccentrica (3 sec). È quella che costruisce il tendine forte."},
+{day:"Mar",type:"s-run",title:"Corsa Z2",detail:"38 min · ~5 km · FC 137–157",note:""},
+{day:"Mer",type:"s-run",title:"Corsa Z2",detail:"40 min · ~5.3 km",note:"Nota mentalmente se il tuo passo Z2 sta diventando più veloce rispetto a giugno. È il segnale che il motore aerobico cresce."},
+{day:"Gio",type:"s-rest",title:"Riposo attivo",detail:"",note:""},
+{day:"Ven",type:"s-run",title:"Ripetute 600m",detail:"Risc. 10 min + 4×600m Z3 + defc. 10 min",note:"600m ≈ 3:40–3:50 min a passo sostenuto. Recupero: 2 min di cammino tra le ripetute. Allena la resistenza al ritmo prolungato."},
+{day:"Sab",type:"s-cross",title:"Nuoto o pattini",detail:"~45 min",note:""},
+{day:"Dom",type:"s-rest",title:"Riposo",detail:"",note:""}
+]},
+{n:10,dates:"24–30 ago",phase:"Sviluppo",pill:"pill-dev",note:"Picco di volume della fase 2. Dopo questa settimana si entra nel lavoro specifico sul ritmo gara.",sessions:[
+{day:"Lun",type:"s-str",title:"Scheda C — Mobilità",detail:"~35 min",note:"Pigeon pose e hip flexor: tieni i 45–60 sec pieni. Non accorciare per fretta."},
+{day:"Mar",type:"s-run",title:"Corsa Z2",detail:"40 min · ~5.5 km · FC 137–157",note:""},
+{day:"Mer",type:"s-run",title:"Corsa Z2",detail:"42 min · ~5.7 km",note:""},
+{day:"Gio",type:"s-rest",title:"Riposo attivo",detail:"",note:""},
+{day:"Ven",type:"s-run",title:"Tempo run",detail:"Risc. 10 min + 20 min Z3 + defc. 10 min",note:"20 min continui a ritmo Z3 (158–168 bpm). È la sessione più impegnativa finora. Mantieni il ritmo costante — non partire troppo forte nei primi 5 min."},
+{day:"Sab",type:"s-cross",title:"Nuoto o pattini",detail:"~45 min",note:""},
+{day:"Dom",type:"s-rest",title:"Riposo",detail:"",note:""}
+]},
+{n:11,dates:"31 ago–6 set",phase:"Ritmo gara",pill:"pill-race",note:"Fase 3: entriamo nel lavoro specifico. Il venerdì si corre al ritmo obiettivo di gara: 6:00/km.",sessions:[
+{day:"Lun",type:"s-str",title:"Scheda A — Schiena & postura",detail:"~40 min",note:""},
+{day:"Mar",type:"s-run",title:"Corsa Z2",detail:"35 min · ~5 km · FC 137–157",note:"Il martedì resta sempre la sessione facile. Non cedere alla tentazione di spingere."},
+{day:"Mer",type:"s-run",title:"Corsa Z2",detail:"37 min · ~5 km",note:""},
+{day:"Gio",type:"s-rest",title:"Riposo attivo",detail:"",note:""},
+{day:"Ven",type:"s-run",title:"Ripetute ritmo gara",detail:"Risc. 10 min + 3×1 km @ 6:00/km + defc. 10 min",note:"3 km esatti a 6:00/km. Recupero: 90 sec di cammino. Usa il Garmin per tenere il passo preciso. La FC sarà probabilmente Z3 (158–168 bpm)."},
+{day:"Sab",type:"s-cross",title:"Nuoto o pattini",detail:"~45 min",note:""},
+{day:"Dom",type:"s-rest",title:"Riposo",detail:"",note:""}
+]},
+{n:12,dates:"7–13 set",phase:"Scarico",pill:"pill-rest",note:"Terzo scarico. Volume -30%. Mantieni 1 sessione breve di ritmo gara per non perdere gli adattamenti.",sessions:[
+{day:"Lun",type:"s-str",title:"Scheda C — Mobilità",detail:"~30 min",note:""},
+{day:"Mar",type:"s-run",title:"Corsa Z1–Z2",detail:"25 min · ~3 km",note:"Leggerissima. Il corpo si riposa in vista delle ultime settimane intense."},
+{day:"Mer",type:"s-run",title:"Corsa Z2",detail:"25 min · ~3 km",note:""},
+{day:"Gio",type:"s-rest",title:"Riposo attivo",detail:"",note:""},
+{day:"Ven",type:"s-run",title:"Ritmo gara breve",detail:"Risc. 10 min + 2×1 km @ 6:00/km",note:"Solo 2 ripetute. Mantieni il ritmo preciso. Serve a ricordare al corpo cos'è 6:00/km senza stressarlo."},
+{day:"Sab",type:"s-cross",title:"Nuoto leggero",detail:"30 min",note:""},
+{day:"Dom",type:"s-rest",title:"Riposo",detail:"",note:""}
+]},
+{n:13,dates:"14–20 set",phase:"Ritmo gara",pill:"pill-race",note:"Settimana chiave: test cronometrato di 5 km. È il tuo benchmark principale prima della gara.",sessions:[
+{day:"Lun",type:"s-str",title:"Scheda B — Core & gambe",detail:"~40 min",note:""},
+{day:"Mar",type:"s-run",title:"Corsa Z2",detail:"35 min · ~5 km",note:"Conserva le energie per il venerdì. Martedì: tranquilla e controllata."},
+{day:"Mer",type:"s-run",title:"Corsa Z2",detail:"35 min · ~5 km",note:""},
+{day:"Gio",type:"s-rest",title:"Riposo",detail:"Riposo completo pre-test",note:"Cammino leggero al massimo. Gambe fresche per venerdì."},
+{day:"Ven",type:"s-run",title:"Test 5 km",detail:"Risc. 10 min + 5 km @ ritmo obiettivo",note:"Parti conservativa nei primi 2 km (6:10/km), poi aumenta. Target: ~30:00. Se ci arrivi sei in perfetta traiettoria per 36:00 in gara."},
+{day:"Sab",type:"s-cross",title:"Nuoto (leggero)",detail:"45 min",note:"Dopo il test: recovery. Nuoto lento preferibile ai pattini questa settimana."},
+{day:"Dom",type:"s-rest",title:"Riposo",detail:"",note:""}
+]},
+{n:14,dates:"21–27 set",phase:"Ritmo gara",pill:"pill-race",note:"Ultima settimana intensa. Dopo questa non ci sono più sessioni di qualità pesanti. Dai tutto venerdì.",sessions:[
+{day:"Lun",type:"s-str",title:"Scheda A — Schiena & postura",detail:"~40 min",note:""},
+{day:"Mar",type:"s-run",title:"Corsa Z2",detail:"38 min · ~5 km",note:""},
+{day:"Mer",type:"s-run",title:"Corsa Z2",detail:"38 min · ~5 km",note:""},
+{day:"Gio",type:"s-rest",title:"Riposo attivo",detail:"",note:""},
+{day:"Ven",type:"s-run",title:"Ripetute ritmo gara (picco)",detail:"Risc. 10 min + 4×1 km @ 6:00/km + defc. 10 min",note:"La sessione di qualità più lunga del piano. 4 km al ritmo gara. Recupero 90 sec tra le ripetute. Se la FC sale oltre 170 nelle ultime ripetute è normale — stai accumulando stanchezza."},
+{day:"Sab",type:"s-cross",title:"Nuoto o pattini",detail:"~45 min",note:""},
+{day:"Dom",type:"s-rest",title:"Riposo",detail:"",note:""}
+]},
+{n:15,dates:"28 set–4 ott",phase:"Taper",pill:"pill-taper",note:"Taper. Volume -40%. Potresti sentirti pigra o lenta — è normalissimo. Il corpo sta accumulando energia per la gara.",sessions:[
+{day:"Lun",type:"s-str",title:"Scheda C — Solo mobilità",detail:"~30 min",note:"Niente forza questa settimana. Solo mobilità: anca, schiena, polpacci. Decompressione totale."},
+{day:"Mar",type:"s-run",title:"Corsa Z2 breve",detail:"25 min · ~3.5 km",note:"Passo tranquillo. Non preoccuparti se ti sembra di aver perso forma — non è così."},
+{day:"Mer",type:"s-run",title:"Corsa Z2 breve",detail:"25 min · ~3.5 km",note:""},
+{day:"Gio",type:"s-rest",title:"Riposo",detail:"",note:""},
+{day:"Ven",type:"s-run",title:"Attivazione ritmo gara",detail:"Risc. 10 min + 2 km @ 6:00/km + defc. 5 min",note:"Solo 2 km al ritmo gara. Ricorda al corpo cos'è quel passo. Niente di più."},
+{day:"Sab",type:"s-cross",title:"Nuoto leggero",detail:"25 min",note:"Niente pattini. Solo movimento leggero in acqua."},
+{day:"Dom",type:"s-rest",title:"Riposo",detail:"",note:""}
+]},
+{n:16,dates:"5–18 ott",phase:"Taper finale + Gara",pill:"pill-taper",note:"Ultima settimana. Pochissimo volume. Fidati del lavoro fatto. La gara è domenica 18 ottobre a Madrid.",sessions:[
+{day:"Lun",type:"s-rest",title:"Riposo",detail:"",note:""},
+{day:"Mar",type:"s-run",title:"Corsa leggerissima",detail:"20 min · Z1 · FC < 145",note:"Solo per tenere le gambe svelte. Non affaticarti."},
+{day:"Mer",type:"s-rest",title:"Riposo",detail:"",note:""},
+{day:"Gio",type:"s-str",title:"Mobilità mini",detail:"15 min · solo stretching",note:"Hip flexor, polpacci, cat-cow. Niente di intenso."},
+{day:"Ven",type:"s-run",title:"Attivazione pre-gara",detail:"15 min Z1 + 4×30 sec leggeri",note:"Ultima uscita prima della gara. Solo per svegliare le gambe. Finisci fresca, non stanca."},
+{day:"Sab",type:"s-rest",title:"Riposo pre-gara",detail:"Cammino breve · mangia bene · dormi presto",note:"Carboidrati a pranzo e cena. Idratati tutta la giornata. Prepara i vestiti la sera. A letto presto."},
+{day:"Dom",type:"s-race",title:"GARA — 6k Madrid",detail:"Obiettivo: 36:00 · 6:00/km",note:"Parti conservativa nei primi 2 km (6:10–6:15/km). Mantieni nei km 3–4. Dai tutto negli ultimi 2 km. Fidati delle settimane di lavoro."}
+]}
+];
+
+const PHASE_MAP={1:'p1',2:'p1',3:'p1',4:'p1',5:'p1',6:'p2',7:'p2',8:'p2',9:'p2',10:'p2',11:'p3',12:'p3',13:'p3',14:'p3',15:'p4',16:'p4'};
+
+function weekHTML(w){
+  return `<div class="week-head" onclick="this.parentElement.classList.toggle('open')">
+    <span class="week-num">Sett. ${w.n}</span>
+    <span class="week-title">${w.dates}</span>
+    <span class="week-pill ${w.pill}">${w.phase}</span>
+    <svg class="week-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="week-body">
+    <div class="session-list">
+      ${w.sessions.map(s=>`<div class="session ${s.type}">
+        <div class="s-day">${s.day}</div>
+        <div class="s-title">${s.title}</div>
+        ${s.detail?`<div class="s-detail">${s.detail}</div>`:''}
+        ${s.note?`<div class="s-note">${s.note}</div>`:''}
+      </div>`).join('')}
+    </div>
+    ${w.note?`<div class="week-note">${w.note}</div>`:''}
+  </div>`;
+}
+
+function renderWeeks(){
+  const containers={p1:document.getElementById('weekList-p1'),p2:document.getElementById('weekList-p2'),p3:document.getElementById('weekList-p3'),p4:document.getElementById('weekList-p4')};
+  Object.values(containers).forEach(c=>c.innerHTML='');
+  W.forEach(w=>{
+    const d=document.createElement('div');
+    d.className='week-card';
+    d.innerHTML=weekHTML(w);
+    containers[PHASE_MAP[w.n]].appendChild(d);
+  });
+}
+
+function showPhase(id,btn){
+  document.querySelectorAll('.phase-sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.phase-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function showSec(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function showScheda(id,btn){
+  document.querySelectorAll('.scheda-sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.scheda-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('s'+id).classList.add('active');
+  btn.classList.add('active');
+}
+renderWeeks();
+</script>
+</body>
+</html>
